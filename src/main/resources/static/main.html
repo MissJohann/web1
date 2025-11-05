@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理系统 - 主页面</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 本地回退样式 -->
+    <style>
+        /* 模态框基础样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1055;
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            outline: 0;
+        }
+        
+        .modal.show {
+            display: block;
+        }
+        
+        .modal-dialog {
+            position: relative;
+            width: auto;
+            margin: 0.5rem;
+            pointer-events: none;
+        }
+        
+        .modal.fade .modal-dialog {
+            transition: transform 0.3s ease-out;
+            transform: translate(0, -50px);
+        }
+        
+        .modal.show .modal-dialog {
+            transform: none;
+        }
+        
+        .modal-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            pointer-events: auto;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 模态框标签固定样式 */
+        .modal label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            min-height: 24px;
+            line-height: 24px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 1rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            border-top-left-radius: calc(0.3rem - 1px);
+            border-top-right-radius: calc(0.3rem - 1px);
+        }
+        
+        .modal-title {
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+        
+        .btn-close {
+            box-sizing: content-box;
+            width: 1em;
+            height: 1em;
+            padding: 0.25em 0.25em;
+            color: #000;
+            background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
+            border: 0;
+            border-radius: 0.25rem;
+            opacity: 0.5;
+        }
+        
+        .btn-close:hover {
+            color: #000;
+            text-decoration: none;
+            opacity: 0.75;
+        }
+        
+        .modal-body {
+            position: relative;
+            flex: 1 1 auto;
+            padding: 1rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 1rem;
+            border-top: 1px solid #dee2e6;
+            border-bottom-left-radius: calc(0.3rem - 1px);
+            border-bottom-right-radius: calc(0.3rem - 1px);
+        }
+        
+        .modal-footer>* {
+            margin: 0 0.5rem;
+        }
+        
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1050;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+        }
+        
+        .modal-backdrop.fade {
+            opacity: 0;
+        }
+        
+        .modal-backdrop.show {
+            opacity: 0.5;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            line-height: 1.5;
+            color: #212529;
+            text-align: center;
+            text-decoration: none;
+            vertical-align: middle;
+            cursor: pointer;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            user-select: none;
+            background-color: transparent;
+            border: 1px solid transparent;
+            padding: 0.375rem 0.75rem;
+            font-size: 1rem;
+            border-radius: 0.25rem;
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .btn-primary {
+            color: #fff;
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        
+        .btn-primary:hover {
+            color: #fff;
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+        
+        .btn-secondary {
+            color: #fff;
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            color: #fff;
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+        
+        /* 表单样式 */
+        .form-label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 0.375rem 0.75rem;
+            font-size: 1rem;
+            font-weight: 400;
+            line-height: 1.5;
+            color: #212529;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid #ced4da;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border-radius: 0.25rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-control:focus {
+            color: #212529;
+            background-color: #fff;
+            border-color: #86b7fe;
+            outline: 0;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-bg: #2c3e50;
+            --sidebar-width: 280px;
+            --transition-speed: 0.3s;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--dark-bg) 0%, #34495e 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all var(--transition-speed);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 30px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            background: linear-gradient(45deg, #3498db, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .sidebar-header p {
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+        
+        .nav-menu {
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--primary-color);
+        }
+        
+        .nav-item.active {
+            background: rgba(52, 152, 219, 0.2);
+            border-left-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+        }
+        
+        .nav-item span {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            transition: all var(--transition-speed);
+        }
+        
+        .page-header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--dark-bg);
+            margin: 0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info span {
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .logout-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .user-profile-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-size: 0.9rem;
+        }
+        
+        .user-profile-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        /* 个人中心页面样式 */
+        .user-profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .profile-header {
+            margin-bottom: 30px;
+        }
+        
+        .avatar-container {
+            margin-bottom: 20px;
+        }
+        
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-name {
+            font-size: 28px;
+            color: var(--text-color);
+            margin: 0;
+        }
+        
+        .profile-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-item label {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .detail-item span {
+            color: #666;
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+        
+        /* 搜索和筛选组件样式 */
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 20px;
+            color: #666;
+            font-size: 1.1rem;
+            z-index: 1;
+            transition: all var(--transition-speed);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all var(--transition-speed);
+            background: white;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .search-input:focus + i {
+            color: var(--primary-color);
+        }
+        
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            padding: 10px 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+        
+        .search-btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+        
+        .filter-container {
+            position: relative;
+        }
+        
+        .filter-select {
+            padding: 15px 40px 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            min-width: 180px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .filter-select:hover {
+            border-color: #aaa;
+        }
+        
+        .add-btn {
+            padding: 15px 30px;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all var(--transition-speed);
+            white-space: nowrap;
+        }
+        
+        .add-btn:hover {
+            background: #219a52;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+        
+        /* 表格样式增强 */
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .table thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2980b9 100%);
+            color: white;
+        }
+        
+        .table th {
+            padding: 15px 20px;
+            font-weight: 600;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            background-size: 100% 100%;
+            background-image: linear-gradient(135deg, #4a90e2 0%, #357abd 100%),
+                              linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px);
+            z-index: 10;
+            white-space: nowrap;
+            min-width: 100px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .table th:last-child {
+            border-right: none;
+        }
+        
+        /* 项目管理表格固定宽度设置 */
+        .table th:nth-child(1) { width: 60px; }    /* ID */
+        .table th:nth-child(2) { width: 180px; }   /* 项目名称 */
+        .table th:nth-child(3) { width: 100px; }   /* 发布者 */
+        .table th:nth-child(4) { width: 120px; }   /* 手机号 */
+        .table th:nth-child(5) { width: 150px; }   /* 邮箱 */
+        .table th:nth-child(6) { width: 80px; }    /* 类别 */
+        .table th:nth-child(7) { width: 100px; }   /* 金额 */
+        .table th:nth-child(8) { width: 120px; }   /* 地点 */
+        .table th:nth-child(9) { width: 150px; }   /* 发布时间 */
+        .table th:nth-child(10) { width: 120px; }  /* 操作 */
+        
+        .table td {
+            padding: 15px 20px;
+            vertical-align: middle;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* 项目管理表格单元格固定宽度设置 */
+        .table td:nth-child(1) { width: 60px; }    /* ID */
+        .table td:nth-child(2) { width: 180px; }   /* 项目名称 */
+        .table td:nth-child(3) { width: 100px; }   /* 发布者 */
+        .table td:nth-child(4) { width: 120px; }   /* 手机号 */
+        .table td:nth-child(5) { width: 150px; }   /* 邮箱 */
+        .table td:nth-child(6) { width: 80px; }    /* 类别 */
+        .table td:nth-child(7) { width: 100px; }   /* 金额 */
+        .table td:nth-child(8) { width: 120px; }   /* 地点 */
+        .table td:nth-child(9) { width: 150px; }   /* 发布时间 */
+        .table td:nth-child(10) { width: 120px; }  /* 操作 */
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .search-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .filter-select {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .add-btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-cogs"></i> 管理系统</h2>
+                <p>专业管理平台</p>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" onclick="showUserManagement()">
+                    <i class="fas fa-users"></i>
+                    <span>用户管理</span>
+                </div>
+                <div class="nav-item" onclick="showItemManagement()">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>项目管理</span>
+                </div>
+                <div class="nav-item" onclick="showUserProfile()">
+                    <i class="fas fa-user-circle"></i>
+                    <span>个人中心</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="page-header">
+                <h1 id="pageTitle">用户管理</h1>
+                <div class="user-info">
+                    <span id="userInfo">欢迎，用户</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content-area" id="contentArea">
+                <!-- 内容会动态加载到这里 -->
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h3 class="text-muted">用户管理</h3>
+                    <p class="text-muted">请从左侧菜单选择功能模块</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script>
+        // 模态框功能的本地实现，以防CDN加载失败
+        // 简单的模态框实现
+        window.showModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                // 确保模态框显示并设置适当的z-index
+                modal.style.display = 'flex';
+                modal.style.zIndex = '1050'; // 确保模态框在背景之上
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                
+                // 添加背景遮罩并设置z-index
+                let backdrop = document.createElement('div');
+                backdrop.className = 'modal-backdrop fade show';
+                backdrop.id = modalId + '-backdrop';
+                backdrop.style.position = 'fixed';
+                backdrop.style.top = '0';
+                backdrop.style.left = '0';
+                backdrop.style.width = '100%';
+                backdrop.style.height = '100%';
+                backdrop.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                backdrop.style.zIndex = '1040'; // 背景遮罩在模态框之下
+                document.body.appendChild(backdrop);
+            }
+        };
+        
+        window.hideModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+                
+                // 移除背景遮罩
+                const backdrop = document.getElementById(modalId + '-backdrop');
+                if (backdrop) {
+                    backdrop.remove();
+                }
+            }
+        };
+        
+        // 所有核心功能函数定义
+        function showUserManagement() {
+            setActiveNavItem(document.querySelector('.nav-item:nth-child(1)'));
+            document.getElementById('pageTitle').textContent = '用户管理';
+            document.getElementById('contentArea').innerHTML = `
+                <div class="mb-4">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="userSearch" placeholder="搜索用户..." class="search-input">
+                            <button class="search-btn" onclick="searchUsers()">搜索</button>
+                        </div>
+                        <button class="add-btn" onclick="showAddUserModal()">
+                            <i class="fas fa-plus"></i> 添加用户
+                        </button>
+                    </div>
+                </div>
+                <div id="userList">
+                    <div class="text-center py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            `;
+            loadUserList();
+        }
+        
+        function showItemManagement() {
+            setActiveNavItem(document.querySelector('.nav-item:nth-child(2)'));
+            document.getElementById('pageTitle').textContent = '项目管理';
+            document.getElementById('contentArea').innerHTML = `
+                <div class="mb-4">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="itemSearch" placeholder="搜索项目..." class="search-input">
+                            <button class="search-btn" onclick="searchItems()">搜索</button>
+                        </div>
+                        <div class="filter-container">
+                            <select id="categoryFilter" class="filter-select" onchange="filterItems()">
+                                <option value="">所有类别</option>
+                                <option value="交易">交易</option>
+                                <option value="租赁">租赁</option>
+                                <option value="招募">招募</option>
+                            </select>
+                        </div>
+                        <button class="add-btn" onclick="showAddItemModal()">
+                            <i class="fas fa-plus"></i> 添加项目
+                        </button>
+                    </div>
+                </div>
+                <div id="itemList">
+                    <div class="text-center py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            `;
+            loadItemList();
+        }
+        
+        function setActiveNavItem(activeItem) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            activeItem.classList.add('active');
+        }
+        
+        // 检查登录状态（不再强制跳转，只显示用户信息）
+        // 获取当前用户信息
+        function getCurrentUserInfo() {
+            return fetch('/checkSession', { method: 'POST' })
+            .then(response => response.json());
+        }
+        
+        // 显示用户个人中心页面
+        function showUserProfile() {
+            // 设置导航项激活状态
+            setActiveNavItem(document.querySelector('.nav-item:last-child'));
+            
+            // 更新页面标题
+            document.getElementById('pageTitle').textContent = '个人中心';
+            
+            // 获取内容区域
+            const contentArea = document.getElementById('contentArea');
+            
+            // 显示加载状态
+            contentArea.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                    <p>加载中...</p>
+                </div>
+            `;
+            
+            // 获取用户信息并显示
+            getCurrentUserInfo()
+            .then(data => {
+                if (data.status === 1) {
+                    // 生成头像（使用用户名首字母作为头像内容）
+                    const avatarText = data.username ? data.username.charAt(0).toUpperCase() : 'U';
+                    
+                    // 构建个人中心页面内容
+                    contentArea.innerHTML = `
+                        <div class="user-profile-container">
+                            <div class="profile-header">
+                                <div class="avatar-container">
+                                    <div class="avatar" style="background-color: #${Math.floor(Math.random()*16777215).toString(16)}">
+                                        ${avatarText}
+                                    </div>
+                                </div>
+                                <h2 class="profile-name">${data.username || '用户'}</h2>
+                            </div>
+                            
+                            <div class="profile-details">
+                                <div class="detail-item">
+                                    <label>用户名：</label>
+                                    <span>${data.username || '未设置'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>登录时间：</label>
+                                    <span>${new Date().toLocaleString()}</span>
+                                </div>
+                            </div>
+                            
+                            <button class="logout-btn" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i> 退出登录
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    contentArea.innerHTML = `
+                        <div class="text-center py-5">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle mr-2"></i>
+                                无法获取用户信息，请重新登录
+                            </div>
+                            <button class="btn btn-primary mt-3" onclick="window.location.href='/login.html'">
+                                前往登录
+                            </button>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                contentArea.innerHTML = `
+                    <div class="text-center py-5">
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle mr-2"></i>
+                            获取用户信息失败
+                        </div>
+                    </div>
+                `;
+                console.error('获取用户信息失败:', error);
+            });
+        }
+        
+        function checkLoginStatus() {
+            fetch('/checkSession', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    document.getElementById('userInfo').textContent = `欢迎，${data.username}`;
+                } else {
+                    document.getElementById('userInfo').textContent = '欢迎访问管理系统';
+                }
+            })
+            .catch(error => {
+                document.getElementById('userInfo').textContent = '欢迎访问管理系统';
+            });
+        }
+        
+        // 导航菜单激活状态管理
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+            showItemManagement();
+        });
+        
+        function loadUserList(keyword = '') {
+            // 使用表单格式参数，与后端接口要求一致
+            const formData = new FormData();
+            formData.append('page', 1);
+            formData.append('size', 10);
+            if (keyword) formData.append('keyword', keyword);
+            
+            fetch('/user/getUserList', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    let html = `
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>用户名</th>
+                                        <th>昵称</th>
+                                        <th>手机号</th>
+                                        <th>邮箱</th>
+                                        <th>头像</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    data.list.forEach(user => {
+                        html += `
+                            <tr>
+                                <td>${user.id}</td>
+                                <td>${user.username}</td>
+                                <td>${user.nickname || '-'}</td>
+                                <td>${user.phone || '-'}</td>
+                                <td>${user.email || '-'}</td>
+                                <td>${user.avatar ? `<img src="${user.avatar}" width="40" height="40" style="border-radius: 50%;">` : '-'}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary" onclick="editUser(${user.id})">编辑</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})">删除</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('userList').innerHTML = html;
+                } else {
+                    document.getElementById('userList').innerHTML = `
+                        <div class="alert alert-danger">加载用户列表失败: ${data.message}</div>
+                    `;
+                }
+            })
+            .catch(error => {
+                document.getElementById('userList').innerHTML = `
+                    <div class="alert alert-danger">加载用户列表失败: ${error.message}</div>
+                `;
+            });
+        }
+        
+        // 格式化日期时间为datetime-local输入元素所需的格式
+        function formatDateTimeForInput(dateTimeStr) {
+            if (!dateTimeStr) return '';
+            
+            // 将数据库格式(yyyy-MM-dd HH:mm:ss)转换为datetime-local格式(yyyy-MM-ddTHH:mm)
+            try {
+                // 替换空格为T，并只保留到分钟
+                return dateTimeStr.replace(' ', 'T').substring(0, 16);
+            } catch (e) {
+                return '';
+            }
+        }
+        
+        function loadItemList() {
+            console.log('开始加载项目列表...');
+            // 从表单获取搜索参数
+            const keyword = document.getElementById('itemSearch') ? document.getElementById('itemSearch').value : '';
+            const category = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : '';
+            console.log('搜索参数:', {keyword, category});
+            
+            // 使用表单格式参数，与后端接口要求一致
+            const formData = new FormData();
+            formData.append('page', 1);
+            formData.append('size', 10);
+            if (keyword) formData.append('keyword', keyword);
+            if (category) formData.append('category', category);
+            
+            // 使用POST方法，与后端接口要求一致
+            fetch('/item/getItemList', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                body: formData
+            })
+            .then(response => {
+                console.log('响应状态:', response.status);
+                if (!response.ok) {
+                    throw new Error('HTTP错误! 状态码: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('响应数据:', data);
+                // 处理不同格式的响应
+                let itemList = [];
+                if (data.status === 1 && data.list) {
+                    itemList = Array.isArray(data.list) ? data.list : [];
+                } else if (Array.isArray(data)) {
+                    // 如果响应直接是数组
+                    itemList = data;
+                }
+                console.log('项目列表数量:', itemList.length);
+                    
+                    let html = `
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>项目名称</th>
+                                        <th>发布者</th>
+                                        <th>手机号</th>
+                                        <th>邮箱</th>
+                                        <th>类别</th>
+                                        <th>金额</th>
+                                        <th>地点</th>
+                                        <th>发布时间</th>
+                                        <th>审核状态</th>
+                                        <th>操作</th>
+                                        <th>审核操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    if (itemList.length === 0) {
+                        html += `
+                            <tr>
+                                <td colspan="12" class="text-center">暂无项目数据</td>
+                            </tr>
+                        `;
+                    } else {
+                        itemList.forEach(item => {
+                            const categoryBadge = {
+                                '交易': 'bg-primary',
+                                '租赁': 'bg-success', 
+                                '招募': 'bg-warning'
+                            }[item.category] || 'bg-secondary';
+                            
+                            html += `
+                                <tr>
+                                    <td>${item.id || '-'}</td>
+                                    <td>${item.title || '-'}</td>
+                                    <td>${item.publisherName || '-'}</td>
+                                    <td>${item.publisherPhone || item.phone || '-'}</td>
+                                    <td>${item.publisherEmail || item.email || '-'}</td>
+                                    <td><span class="badge ${categoryBadge}">${item.category || '-'}</span></td>
+                                    <td>¥${item.amount || '0'}</td>
+                                    <td>${item.location || '-'}</td>
+                                    <td>${item.publishTime || item.publish_time || '-'}</td>
+                                    <td>
+                                        <span class="badge ${getStatusBadgeClass(item.auditStatus)}">${getAuditStatusText(item.auditStatus)}</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" onclick="editItem(${item.id || 0})">编辑</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteItem(${item.id || 0})">删除</button>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick="showAuditModal(${item.id || 0})">审核</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    
+                    html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('itemList').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('获取项目列表时发生错误:', error);
+                document.getElementById('itemList').innerHTML = `
+                    <div class="alert alert-danger">加载项目列表失败: ${error.message}</div>
+                `;
+            });
+        }
+        
+        function searchUsers() {
+            const keyword = document.getElementById('userSearch').value;
+            // 实际搜索逻辑 - 重新加载用户列表并传递搜索关键字
+            loadUserList(keyword);
+        }
+        
+        // 获取审核状态的样式类
+        function getStatusBadgeClass(status) {
+            const statusClasses = {
+                '未审核': 'bg-secondary',
+                '审核通过': 'bg-success',
+                '审核不通过': 'bg-danger'
+            };
+            return statusClasses[status] || 'bg-secondary';
+        }
+        
+        // 获取审核状态文本
+        function getAuditStatusText(status) {
+            return status || '未审核';
+        }
+        
+        // 显示审核模态框
+        function showAuditModal(itemId) {
+            console.log('========== 开始执行showAuditModal函数 ==========');
+            console.log('打开审核模态框，项目ID:', itemId);
+            
+            // 直接使用本地模态框实现
+            // 先移除可能存在的旧模态框
+            const existingModal = document.getElementById('auditModal');
+            if (existingModal) {
+                existingModal.remove();
+                console.log('已移除旧的审核模态框');
+            }
+            // 使用POST方法获取单个项目数据
+            fetch(`/item/getItem`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `id=${itemId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    const item = data.data;
+                    if (item) {
+                        const modalHtml = `
+                            <div id="auditModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                                <div style="background-color: white; border-radius: 5px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                                    <div style="padding: 15px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                                        <h5 style="margin: 0;">审核项目</h5>
+                                        <button type="button" onclick="hideModal('auditModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                                    </div>
+                                    <div style="padding: 15px;">
+                                        <form id="auditForm">
+                                            <input type="hidden" name="id" value="${item.id || 0}">
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label">项目信息</label>
+                                                <div class="card">
+                                                    <div class="card-body">
+                                                        <h6 class="card-title">${item.title || '-'}</h6>
+                                                        <p class="card-text mb-1"><strong>发布者：</strong>${item.publisherName || '-'}</p>
+                                                        <p class="card-text mb-1"><strong>手机号：</strong>${item.phone || item.publisherPhone || '-'}</p>
+                                                        <p class="card-text mb-1"><strong>邮箱：</strong>${item.email || item.publisherEmail || '-'}</p>
+                                                        <p class="card-text mb-1"><strong>类别：</strong>${item.category || '-'}</p>
+                                                        <p class="card-text mb-1"><strong>金额：</strong>¥${item.amount || '0'}</p>
+                                                        <p class="card-text mb-1"><strong>地点：</strong>${item.location || '-'}</p>
+                                                        <p class="card-text mb-1"><strong>发布时间：</strong>${item.publishTime || '-'}</p>
+                                                        <p class="card-text mb-1"><strong>描述：</strong>${item.description || '-'}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="auditStatus" class="form-label">审核状态</label>
+                                                <select id="auditStatus" name="auditStatus" class="form-select" required>
+                                                    <option value="未审核" ${item.auditStatus === '未审核' ? 'selected' : ''}>未审核</option>
+                                                    <option value="审核通过" ${item.auditStatus === '审核通过' ? 'selected' : ''}>审核通过</option>
+                                                    <option value="审核不通过" ${item.auditStatus === '审核不通过' ? 'selected' : ''}>审核不通过</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="auditComment" class="form-label">审核意见（可选）</label>
+                                                <textarea id="auditComment" name="auditComment" class="form-control" rows="3"></textarea>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div style="padding: 15px; border-top: 1px solid #dee2e6; display: flex; justify-content: flex-end; gap: 10px;">
+                                        <button type="button" onclick="hideModal('auditModal')" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">取消</button>
+                                        <button type="button" onclick="console.log('审核按钮被点击'); submitAudit()" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">提交审核</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // 移除已存在的模态框
+                        const existingModal = document.getElementById('auditModal');
+                        if (existingModal) {
+                            existingModal.remove();
+                            console.log('已移除旧的审核模态框');
+                        }
+                        
+                        // 添加新模态框
+                        document.body.insertAdjacentHTML('beforeend', modalHtml);
+                        console.log('已将新模态框添加到DOM');
+                        
+                        // 再次确认并设置ID值
+                        setTimeout(() => {
+                            const hiddenIdInput = document.querySelector('#auditForm input[name="id"]');
+                            console.log('模态框显示前，ID隐藏字段:', hiddenIdInput);
+                            if (hiddenIdInput) {
+                                // 再次确保ID值正确
+                                hiddenIdInput.value = itemId;
+                                console.log('模态框显示前，确保ID值设置为:', itemId);
+                            }
+                            // 直接使用本地模态框实现
+                            showModal('auditModal');
+                            console.log('已显示审核模态框');
+                        }, 10);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('获取项目数据失败:', error);
+                alert('获取项目数据失败');
+            });
+        }
+        
+        // 提交审核
+        function submitAudit() {
+            // 非常明显的日志，确保函数被调用
+            console.log('====================================================');
+            console.log('========== SUBMITAUDIT函数被调用 ==========');
+            console.log('当前时间:', new Date().toLocaleString());
+            console.log('====================================================');
+            
+            // 添加页面上的可见提示，让用户知道函数被调用
+            const tempInfo = document.createElement('div');
+            tempInfo.style.position = 'fixed';
+            tempInfo.style.top = '20px';
+            tempInfo.style.right = '20px';
+            tempInfo.style.background = 'green';
+            tempInfo.style.color = 'white';
+            tempInfo.style.padding = '10px 20px';
+            tempInfo.style.borderRadius = '5px';
+            tempInfo.style.zIndex = '9999';
+            tempInfo.textContent = '审核提交函数已启动...';
+            document.body.appendChild(tempInfo);
+            setTimeout(() => tempInfo.remove(), 3000);
+            
+            try {
+                // 检查表单是否存在
+                const form = document.getElementById('auditForm');
+                console.log('审核表单元素:', form);
+                
+                if (!form) {
+                    console.error('未找到审核表单元素！');
+                    alert('系统错误：未找到审核表单');
+                    return;
+                }
+                
+                // 直接获取表单字段值，避免FormData可能的问题
+                const idInput = document.querySelector('#auditForm input[name="id"]');
+                const statusSelect = document.querySelector('#auditForm select[name="auditStatus"]');
+                const commentTextarea = document.querySelector('#auditForm textarea[name="auditComment"]');
+                
+                console.log('表单字段元素 - ID输入框:', idInput);
+                console.log('表单字段元素 - 状态选择框:', statusSelect);
+                console.log('表单字段元素 - 评论文本框:', commentTextarea);
+                
+                // 获取并验证字段值
+                const id = idInput ? idInput.value : null;
+                const auditStatus = statusSelect ? statusSelect.value : null;
+                const auditComment = commentTextarea ? commentTextarea.value : '';
+                
+                console.log('提交审核 - ID:', id);
+                console.log('提交审核 - 状态:', auditStatus);
+                console.log('提交审核 - 评论:', auditComment);
+                
+                // 验证必填字段
+                if (!id || !auditStatus) {
+                    console.error('缺少必填字段！ID:', id, '状态:', auditStatus);
+                    alert('请确保所有必填字段都已填写');
+                    return;
+                }
+                
+                // 构建请求参数
+                const params = new URLSearchParams();
+                params.append('id', id);
+                params.append('auditStatus', auditStatus);
+                params.append('auditComment', auditComment);
+                
+                console.log('请求参数:', params.toString());
+                console.log('请求将发送到: /item/updateAuditStatus');
+                
+                // 直接发送实际的审核请求
+                fetch('/item/updateAuditStatus', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString()
+                })
+                .then(response => {
+                    console.log('收到响应:', response);
+                    console.log('响应状态:', response.status);
+                    console.log('响应状态文本:', response.statusText);
+                    
+                    // 检查响应是否有效
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    // 检查响应是否为JSON格式
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        return response.json();
+                    } else {
+                        throw new Error('响应不是JSON格式');
+                    }
+                })
+                .then(data => {
+                    console.log('响应数据:', data);
+                    if (data.status === 1) {
+                        alert('审核成功！');
+                        hideModal('auditModal');
+                        loadItemList(); // 重新加载项目列表
+                    } else {
+                        alert('审核失败: ' + (data.message || '未知错误'));
+                    }
+                })
+                .catch(error => {
+                    console.error('提交审核过程中发生错误:', error);
+                    alert('提交审核失败: ' + error.message);
+                });
+            } catch (err) {
+                console.error('submitAudit函数执行异常:', err);
+                alert('系统错误: ' + err.message);
+            }
+        }
+        
+        function searchItems() {
+            const keyword = document.getElementById('itemSearch').value;
+            const category = document.getElementById('categoryFilter').value;
+            // 实际搜索逻辑 - 重新加载项目列表
+            loadItemList();
+        }
+        
+        function filterItems() {
+            const category = document.getElementById('categoryFilter').value;
+            // 实际筛选逻辑 - 重新加载项目列表
+            loadItemList();
+        }
+        
+        // 页面加载时自动调用，确保项目列表显示
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成，初始化项目列表...');
+            loadItemList();
+        });
+        
+        function showAddUserModal() {
+            const modalHtml = `
+                <div id="addUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                    <div style="background-color: white; border-radius: 5px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+                        <div style="padding: 15px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                            <h5 style="margin: 0;">添加用户</h5>
+                            <button type="button" onclick="hideModal('addUserModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                        </div>
+                        <div style="padding: 15px;">
+                            <form id="addUserForm">
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">用户名</label>
+                                    <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="username" required>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">密码</label>
+                                    <input type="password" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="password" required>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">昵称</label>
+                                    <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="nickname">
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">手机号</label>
+                                    <input type="tel" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="phone">
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">邮箱</label>
+                                    <input type="email" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="email">
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">角色</label>
+                                    <select style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="role" required>
+                                        <option value="user">普通用户</option>
+                                        <option value="admin">管理员</option>
+                                    </select>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">头像URL</label>
+                                    <input type="url" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="avatar">
+                                </div>
+                            </form>
+                        </div>
+                        <div style="padding: 15px; border-top: 1px solid #dee2e6; display: flex; justify-content: flex-end; gap: 10px;">
+                            <button type="button" onclick="hideModal('addUserModal')" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">取消</button>
+                            <button type="button" onclick="addUser()" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">添加</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            const existingModal = document.getElementById('addUserModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // 添加新模态框
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // 直接使用本地模态框实现
+            showModal('addUserModal');
+        }
+        
+        function showAddItemModal() {
+            const modalHtml = `
+                <div id="addItemModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                    <div style="background-color: white; border-radius: 5px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto;">
+                        <div style="padding: 15px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                            <h5 style="margin: 0;">添加项目</h5>
+                            <button type="button" onclick="hideModal('addItemModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                        </div>
+                        <div style="padding: 15px;">
+                            <form id="addItemForm">
+                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">项目名称</label>
+                                            <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="title" required>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">类别</label>
+                                            <select style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="category" required>
+                                                <option value="">请选择</option>
+                                                <option value="交易">交易</option>
+                                                <option value="租赁">租赁</option>
+                                                <option value="招募">招募</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">项目描述</label>
+                                    <textarea style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="description" rows="3"></textarea>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">发布者姓名</label>
+                                            <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publisherName" required>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">发布者手机号</label>
+                                            <input type="tel" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publisherPhone">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">发布者邮箱</label>
+                                            <input type="email" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publisherEmail">
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">金额</label>
+                                            <input type="number" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="amount" step="0.01">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">地点</label>
+                                            <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="location">
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1; min-width: 300px;">
+                                        <div style="margin-bottom: 15px;">
+                                            <label style="display: block; margin-bottom: 5px;">发布时间</label>
+                                            <input type="datetime-local" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publishTime">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; margin-bottom: 5px;">标签</label>
+                                    <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="tags" placeholder="多个标签用逗号分隔">
+                                </div>
+                            </form>
+                        </div>
+                        <div style="padding: 15px; border-top: 1px solid #dee2e6; display: flex; justify-content: flex-end; gap: 10px;">
+                            <button type="button" onclick="hideModal('addItemModal')" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">取消</button>
+                            <button type="button" onclick="addItem()" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">添加</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            const existingModal = document.getElementById('addItemModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // 添加新模态框
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // 直接使用本地模态框实现
+            showModal('addItemModal');
+        }
+        
+        function logout() {
+            fetch('/logout', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    window.location.href = '/login.html';
+                }
+            });
+        }
+        
+        function addUser() {
+            const form = document.getElementById('addUserForm');
+            const username = form.querySelector('input[name="username"]').value;
+            const password = form.querySelector('input[name="password"]').value;
+            const nickname = form.querySelector('input[name="nickname"]').value;
+            const phone = form.querySelector('input[name="phone"]').value;
+            const email = form.querySelector('input[name="email"]').value;
+            const role = form.querySelector('select[name="role"]') ? form.querySelector('select[name="role"]').value : 'user'; // 获取角色，默认为user
+            
+            // 使用URLSearchParams格式发送表单数据
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+            formData.append('nickname', nickname);
+            formData.append('phone', phone);
+            formData.append('email', email);
+            formData.append('role', role);
+            // 注意：avatar参数可以省略，后端已设置默认空字符串
+            
+            fetch('/user/insertUser', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 检查状态为数字1而不是字符串'success'
+                if (data.status === 1) {
+                    alert('用户添加成功！');
+                    try {
+                        bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+                    } catch (e) {
+                        hideModal('addUserModal');
+                    }
+                    loadUserList(); // 重新加载用户列表
+                } else {
+                    alert('添加失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('添加失败，请检查网络连接');
+            });
+        }
+        
+        function addItem() {
+            const form = document.getElementById('addItemForm');
+            const formData = new FormData(form);
+            const itemData = {
+                title: formData.get('title'),
+                description: formData.get('description'),
+                category: formData.get('category'),
+                publisherName: formData.get('publisherName'),
+                publisherPhone: formData.get('publisherPhone'), // 修改为与后端匹配的字段名
+                publisherEmail: formData.get('publisherEmail'), // 修改为与后端匹配的字段名
+                amount: formData.get('amount') ? parseFloat(formData.get('amount')) : 0,
+                location: formData.get('location'),
+                publishTime: formData.get('publishTime'),
+                tags: formData.get('tags')
+            };
+            
+            fetch('/item/insertItem', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(itemData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    alert('项目添加成功！');
+                    try {
+                        bootstrap.Modal.getInstance(document.getElementById('addItemModal')).hide();
+                    } catch (e) {
+                        hideModal('addItemModal');
+                    }
+                    loadItemList(); // 重新加载项目列表
+                } else {
+                    alert('添加失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('添加失败，请检查网络连接');
+            });
+        }
+        
+        function editUser(userId) {
+            // 使用POST方法获取单个用户数据
+            fetch(`/user/getUser`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `id=${userId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    const user = data.data;
+                    if (user) {
+                        const modalHtml = `
+                            <div id="editUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                                <div style="background-color: white; border-radius: 5px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+                                    <div style="padding: 15px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                                        <h5 style="margin: 0;">编辑用户</h5>
+                                            <button type="button" onclick="hideModal('editUserModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                                        </div>
+                                        <div style="padding: 15px;">
+                                            <form id="editUserForm">
+                                                <input type="hidden" name="id" value="${user.id}">
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">用户名</label>
+                                                    <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="username" value="${user.username || ''}" required>
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">密码（留空不修改）</label>
+                                                    <input type="password" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="password" placeholder="留空不修改">
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">昵称</label>
+                                                    <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="nickname" value="${user.nickname || ''}">
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">手机号</label>
+                                                    <input type="tel" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="phone" value="${user.phone || ''}">
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">邮箱</label>
+                                                    <input type="email" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="email" value="${user.email || ''}">
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">头像URL</label>
+                                                    <input type="url" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="avatar" value="${user.avatar || ''}">
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div style="padding: 15px; border-top: 1px solid #dee2e6; display: flex; justify-content: flex-end; gap: 10px;">
+                                            <button type="button" onclick="hideModal('editUserModal')" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">取消</button>
+                                            <button type="button" onclick="updateUser()" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">保存</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            // 移除已存在的模态框
+                            const existingModal = document.getElementById('editUserModal');
+                            if (existingModal) {
+                                existingModal.remove();
+                            }
+                            
+                            // 添加新模态框
+                            document.body.insertAdjacentHTML('beforeend', modalHtml);
+                            
+                            // 直接使用本地模态框实现
+                            showModal('editUserModal');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('获取用户数据失败');
+                });
+        }
+        
+        function updateUser() {
+            const form = document.getElementById('editUserForm');
+            const formData = new FormData(form);
+            const userData = {
+                id: parseInt(formData.get('id')),
+                username: formData.get('username'),
+                password: formData.get('password') || '',
+                nickname: formData.get('nickname'),
+                phone: formData.get('phone'),
+                email: formData.get('email'),
+                avatar: formData.get('avatar')
+            };
+            
+            fetch('/user/updateUser', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    alert('用户更新成功！');
+                    hideModal('editUserModal');
+                    loadUserList(); // 重新加载用户列表
+                } else {
+                    alert('更新失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('更新失败，请检查网络连接');
+            });
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('确定要删除这个用户吗？')) {
+                fetch(`/user/deleteUser`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `id=${userId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 1) {
+                        alert('用户删除成功！');
+                        loadUserList(); // 重新加载用户列表
+                    } else {
+                        alert('删除失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败，请检查网络连接');
+                });
+            }
+        }
+        
+        function editItem(itemId) {
+            // 获取项目数据并填充表单
+            const formData = new URLSearchParams();
+            formData.append('page', '1');
+            formData.append('size', '100'); // 获取足够多的项目以便找到目标项目
+            
+            fetch('/item/getItemList', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 1) {
+                        const item = data.list.find(i => i.id === itemId);
+                        if (item) {
+                            const modalHtml = `
+                                <div id="editItemModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                                    <div style="background-color: white; border-radius: 5px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto;">
+                                        <div style="padding: 15px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                                            <h5 style="margin: 0;">编辑项目</h5>
+                                            <button type="button" onclick="hideModal('editItemModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                                        </div>
+                                        <div style="padding: 15px;">
+                                            <form id="editItemForm">
+                                                <input type="hidden" name="id" value="${item.id}">
+                                                <input type="hidden" name="auditStatus" value="${item.auditStatus || ''}">
+                                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">项目名称</label>
+                                                            <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="title" value="${item.title || ''}" required>
+                                                        </div>
+                                                    </div>
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">类别</label>
+                                                            <select style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="category" required>
+                                                                <option value="">请选择</option>
+                                                                <option value="交易" ${item.category === '交易' ? 'selected' : ''}>交易</option>
+                                                                <option value="租赁" ${item.category === '租赁' ? 'selected' : ''}>租赁</option>
+                                                                <option value="招募" ${item.category === '招募' ? 'selected' : ''}>招募</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">项目描述</label>
+                                                    <textarea style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="description" rows="3">${item.description || ''}</textarea>
+                                                </div>
+                                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">发布者姓名</label>
+                                                            <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publisherName" value="${item.publisherName || ''}" required>
+                                                        </div>
+                                                    </div>
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">发布者手机号</label>
+                                                            <input type="tel" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publisherPhone" value="${item.phone || item.publisherPhone || ''}">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">发布者邮箱</label>
+                                                            <input type="email" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publisherEmail" value="${item.email || item.publisherEmail || ''}">
+                                                        </div>
+                                                    </div>
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">金额</label>
+                                                            <input type="number" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="amount" value="${item.amount || 0}" step="0.01">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">地点</label>
+                                                            <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="location" value="${item.location || ''}">
+                                                        </div>
+                                                    </div>
+                                                    <div style="flex: 1; min-width: 300px;">
+                                                        <div style="margin-bottom: 15px;">
+                                                            <label style="display: block; margin-bottom: 5px;">发布时间</label>
+                                                            <input type="datetime-local" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="publishTime" value="${formatDateTimeForInput(item.publishTime || item.publish_time)}">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                    <label style="display: block; margin-bottom: 5px;">标签</label>
+                                                    <input type="text" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" name="tags" value="${item.tags || ''}" placeholder="多个标签用逗号分隔">
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div style="padding: 15px; border-top: 1px solid #dee2e6; display: flex; justify-content: flex-end; gap: 10px;">
+                                            <button type="button" onclick="hideModal('editItemModal')" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">取消</button>
+                                            <button type="button" onclick="updateItem()" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">保存</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            // 移除已存在的模态框
+                            const existingModal = document.getElementById('editItemModal');
+                            if (existingModal) {
+                                existingModal.remove();
+                            }
+                            
+                            // 添加新模态框
+                            document.body.insertAdjacentHTML('beforeend', modalHtml);
+                            
+                            // 直接使用本地模态框实现
+                            showModal('editItemModal');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('获取项目数据失败');
+                });
+        }
+        
+        function updateItem() {
+            const form = document.getElementById('editItemForm');
+            const formData = new FormData(form);
+            // 使用与后端匹配的字段名
+            const itemData = {
+                id: parseInt(formData.get('id')),
+                title: formData.get('title'),
+                description: formData.get('description'),
+                category: formData.get('category'),
+                publisherName: formData.get('publisherName'),
+                publisherPhone: formData.get('publisherPhone'), // 确保使用正确的表单字段名
+                publisherEmail: formData.get('publisherEmail'), // 确保使用正确的表单字段名
+                amount: formData.get('amount') ? parseFloat(formData.get('amount')) : 0,
+                location: formData.get('location'),
+                publishTime: formData.get('publishTime'),
+                tags: formData.get('tags'),
+                auditStatus: formData.get('auditStatus') // 保留审核状态
+            };
+            
+            // 使用x-www-form-urlencoded格式，确保所有字段都被传递
+            const params = new URLSearchParams();
+            for (const [key, value] of Object.entries(itemData)) {
+                // 允许空字符串，确保所有字段都被传递给后端
+                if (value !== undefined && value !== null) {
+                    params.append(key, value === '' ? '' : value);
+                }
+            }
+            
+            fetch('/item/updateItem', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: params.toString()
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 1) {
+                    alert('项目更新成功！');
+                    hideModal('editItemModal');
+                    loadItemList(); // 重新加载项目列表
+                } else {
+                    alert('更新失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('更新失败，请检查网络连接');
+            });
+        }
+        
+        function deleteItem(itemId) {
+            if (confirm('确定要删除这个项目吗？')) {
+                // 确保使用POST方法而不是DELETE方法，并且参数格式正确
+                fetch('/item/deleteItem', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `id=${itemId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 1) {
+                        alert('项目删除成功！');
+                        loadItemList(); // 重新加载项目列表
+                    } else {
+                        alert('删除失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除失败，请检查网络连接');
+                });
+            }
+        }
+        
+    </script>
+</body>
+</html>
